@@ -98,7 +98,7 @@ html,body{height:100%;font-family:'Nunito',sans-serif;background:#fdf6f0;color:#
     <div class="flower-wrap" id="flowerBtn">
       <div class="flower-ring"></div>
       <div class="flower-ring2"></div>
-      <img class="flower-img" src="https://images.unsplash.com/photo-1526047932273-341f2a7631f9?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60" alt="Blumenstrauß">
+      <img class="flower-img" src="Blume.jpeg" alt="Blumenstrauß">
     </div>
     <div class="p1-title">Für <em>dich</em> ♡</div>
     <div class="p1-sub">Eine kleine digitale Freude</div>
@@ -130,7 +130,7 @@ html,body{height:100%;font-family:'Nunito',sans-serif;background:#fdf6f0;color:#
     <div class="surp-hint">👆 Schau dir alle an!</div>
 
     <div class="grid">
-      <button class="scard" data-ov="motivation"><span class="ico">💗</span><span class="lbl">Ein lieber Motivationsgruß</span></button>
+      <button class="scard" data-ov="motivation"><span class="ico">💗</span><span class="lbl">Ein kleiner Motivationsgruß</span></button>
       <button class="scard" data-ov="suess"><span class="ico">🍰</span><span class="lbl">Etwas Süßes für dich</span></button>
       <button class="scard" id="gameBtn"><span class="ico">🎮</span><span class="lbl">Kleine Atempause</span></button>
       <a class="scard" href="https://open.spotify.com/playlist/37i9dQZF1EJMuwnG4GkdLm?si=e-fsh7LLTwq3WkiUuXDStQ&pi=KHpk-lgvRXy3f" target="_blank"><span class="ico">🎵</span><span class="lbl">Ein paar Songs für dich</span></a>
@@ -210,12 +210,12 @@ window.addEventListener('load', function() {
     worte: {
       ico:'💌',
       title:'Ein paar liebe Worte',
-      text:'Ich weiß, dass ich nicht immer den besten Eindruck gemacht habe – aber ich hoffe, ich kann dir damit zeigen, dass es mir ernst ist und ich mich wirklich darauf freue, wenn wir uns nach deinen Prüfungen sehen.<br><br>Und wenn du mal ein wenig Ablenkung und jemanden zum Sprechen brauchst, dann melde dich gerne. Ich fands nämlich immer schön mit dir zu telefonieren.<br><br>Ich mag dich auf jeden Fall ♡'
+      text:'Ich weiß, dass ich nicht immer den besten Eindruck gemacht habe – aber ich hoffe, ich kann dir damit zeigen, dass es mir ernst ist und ich mich wirklich darauf freue, wenn wir uns nach deinen Prüfungen sehen.<br><br>Und wenn du mal ein wenig Ablenkung und jemanden zum Sprechen brauchst, dann melde dich gerne. Ich fands nämlich immer schön mit dir zu telefonieren.🥹<br><br>Ich mag dich auf jeden Fall ♡'
     },
     voucher: {
       ico:'🎉',
       title:'Hey, du hast gewonnen!',
-      text:'Du hast alle Klausuren meisterhaft übersprungen! Zur Belohnung gibt es das hier für dich:'
+      text:'Du hast alle Klausuren meisterhaft geschafft! Zur Belohnung gibt es das hier für dich:'
     },
     locked: {
       ico:'🔒',
@@ -313,14 +313,33 @@ window.addEventListener('load', function() {
   document.getElementById('gameBtn').addEventListener('click', openGame);
   document.getElementById('gameCloseBtn').addEventListener('click', closeGame);
 
+  // GESTOCHEN SCHARFE AUFLÖSUNG FÜR HANDY-DISPLAYS BERECHNEN
+  function resizeCanvas() {
+    var dpr = window.devicePixelRatio || 1;
+    var w = gameOv.clientWidth;
+    var h = gameOv.clientHeight - 80;
+    
+    // CSS-Größe festlegen
+    canvas.style.width = w + 'px';
+    canvas.style.height = h + 'px';
+    
+    // Interne Render-Größe skalieren
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    
+    // Zeichenkontext anpassen
+    ctx.scale(dpr, dpr);
+    W = w;
+    H = h;
+  }
+
   function openGame(){
     gameOv.classList.add('open');
-    canvas.width  = gameOv.clientWidth;
-    canvas.height = gameOv.clientHeight - 80;
-    W = canvas.width; H = canvas.height;
+    resizeCanvas();
     state = 'intro';
     drawIntro();
   }
+  
   function closeGame(){
     gameOv.classList.remove('open');
     state = 'idle';
@@ -337,7 +356,6 @@ window.addEventListener('load', function() {
       startGame();
     } else if (state === 'playing'){
       if (player.onGround){
-        // Höherer Sprung!
         player.vy = -H * 0.026; 
         player.onGround = false;
       }
@@ -346,13 +364,14 @@ window.addEventListener('load', function() {
 
   // ── Start ──
   function startGame(){
-    W = canvas.width; H = canvas.height;
+    resizeCanvas();
     var ground = H * 0.72;
     player    = { x: W*0.15, y: ground, w: W*0.08, h: W*0.08, vy: 0, onGround: true };
     obstacles = [];
     score     = 0;
     frame     = 0;
-    speed     = W * 0.003;
+    // START-GESCHWINDIGKEIT ERHÖHT
+    speed     = W * 0.0035;
     cloudX    = W;
     lastExam  = '';
     floatTextTimer = 0;
@@ -387,7 +406,7 @@ window.addEventListener('load', function() {
     if (state !== 'playing'){ draw(); return; }
     RAF = requestAnimationFrame(loop);
     frame++;
-    W = canvas.width; H = canvas.height;
+    resizeCanvas(); // Stellt sicher, dass es scharf bleibt, auch wenn sich die Ansicht ändert
     var ground = H * 0.72;
 
     // Physik
@@ -395,11 +414,13 @@ window.addEventListener('load', function() {
     player.y  += player.vy;
     if (player.y >= ground){ player.y = ground; player.vy = 0; player.onGround = true; }
 
-    if (frame % 380 === 0 && score + obstacles.length < 5){
+    // HINDERNISSE KOMMEN JETZT SCHNELLER (Nach 160 Frames statt 380)
+    if (frame % 160 === 0 && score + obstacles.length < 5){
       spawnObstacle();
     }
 
-    speed = W * 0.0024 + frame * 0.000005;
+    // SPIELGESCHWINDIGKEIT ETWAS ERHÖHT
+    speed = W * 0.0035 + frame * 0.000005;
     obstacles.forEach(function(o){ o.x -= speed; });
 
     obstacles.forEach(function(o){
